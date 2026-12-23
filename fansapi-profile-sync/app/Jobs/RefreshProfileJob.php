@@ -65,9 +65,13 @@ class RefreshProfileJob implements ShouldQueue, ShouldBeUnique
         $status = (int) ($this->simulatedResponse['status'] ?? 200);
         $body = $this->simulatedResponse['body'] ?? [];
 
-        // 1. 429 Rate Limit -> cool down ONLY this account & retry later
+        // 1. 429 Rate Limit -> cool down ONLY this account & retry later (with jitter if Retry-After is missing)
         if ($status === 429) {
-            $retryAfter = max(1, (int) ($body['retry_after'] ?? 2));
+            $rawRetryAfter = $body['retry_after'] ?? null;
+            $retryAfter = is_numeric($rawRetryAfter) && (int) $rawRetryAfter > 0
+                ? (int) $rawRetryAfter
+                : random_int(15, 45);
+
             $account->consecutive_429s += 1;
             $account->rate_limited_until = now()->addSeconds($retryAfter);
             $account->save();

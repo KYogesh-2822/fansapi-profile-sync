@@ -13,6 +13,7 @@ class Profile extends Model
         'external_id',
         'username',
         'likes_count',
+        'last_revision',
         'last_attempted_at',
         'last_refreshed_at',
         'last_failed_at',
@@ -27,6 +28,7 @@ class Profile extends Model
     {
         return [
             'likes_count' => 'integer',
+            'last_revision' => 'integer',
             'last_attempted_at' => 'datetime',
             'last_refreshed_at' => 'datetime',
             'last_failed_at' => 'datetime',
